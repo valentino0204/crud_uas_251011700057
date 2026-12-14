@@ -32,7 +32,7 @@ class ProdukKerajinanController extends Controller
             'bahan'       => 'required|string|max:255',
             'harga'       => 'required|integer|min:0',
             'pengrajin'   => 'required|string|max:255',
-            'gambar'      => 'nullable|file|max:1024',
+            'gambar'      => 'nullable|image|mimes:jpeg,png,jpg,webp|max:1024',
         ]);
 
         if ($request->hasFile('gambar')) {
@@ -61,6 +61,7 @@ class ProdukKerajinanController extends Controller
 
     public function update(Request $request, $id)
     {
+        // Perbaikan typo: ProdukKerajinaAn -> ProdukKerajinan
         $produk = ProdukKerajinan::findOrFail($id);
 
         $validated = $request->validate([
@@ -68,7 +69,7 @@ class ProdukKerajinanController extends Controller
             'bahan'       => 'required|string|max:255',
             'harga'       => 'required|integer|min:0',
             'pengrajin'   => 'required|string|max:255',
-            'gambar'      => 'nullable|file|max:1024',
+            'gambar'      => 'nullable|image|mimes:jpeg,png,jpg,webp|max:1024',
         ]);
 
         if ($request->hasFile('gambar')) {
