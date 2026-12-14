@@ -1,0 +1,5 @@
+﻿kind: wasmer.io/App.v0
+name: crud-uas-251011700057
+package: .
+scaling:
+  mode: single_concurrency
