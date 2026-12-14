@@ -12,7 +12,7 @@ class ProdukKerajinanController extends Controller
     public function home()
     {
         $produks = ProdukKerajinan::latest()->get();
-        return view('home', compact('produks'));
+        return view('home', compact('produks')); // sesuaikan nama view home Anda jika berbeda (misal: 'welcome')
     }
 
     public function index()
@@ -31,13 +31,16 @@ class ProdukKerajinanController extends Controller
         $validated = $request->validate([
             'nama_produk' => 'required|string|max:255',
             'bahan'       => 'required|string|max:255',
-            'harga'       => 'required|numeric|min:0',
+            'harga'       => 'required|integer|min:0',
             'pengrajin'   => 'required|string|max:255',
-            'gambar'      => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'gambar'      => 'nullable|image|mimes:jpeg,png,jpg,webp|max:1024',
         ]);
 
         if ($request->hasFile('gambar')) {
-            $validated['gambar'] = $request->file('gambar')->store('produk', 'public');
+            $file = $request->file('gambar');
+            $mime = $file->getMimeType();
+            $base64 = base64_encode(file_get_contents($file->getRealPath()));
+            $validated['gambar'] = 'data:' . $mime . ';base64,' . $base64;
         }
 
         ProdukKerajinan::create($validated);
@@ -60,26 +63,31 @@ class ProdukKerajinanController extends Controller
         $validated = $request->validate([
             'nama_produk' => 'required|string|max:255',
             'bahan'       => 'required|string|max:255',
-            'harga'       => 'required|numeric|min:0',
+            'harga'       => 'required|integer|min:0',
             'pengrajin'   => 'required|string|max:255',
-            'gambar'      => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'gambar'      => 'nullable|image|mimes:jpeg,png,jpg,webp|max:1024',
         ]);
 
         if ($request->hasFile('gambar')) {
-            if ($produk->gambar && !str_starts_with($produk->gambar, 'images/') && Storage::disk('public')->exists($produk->gambar)) {
+            // Hapus file fisik lama hanya jika berasal dari disk storage lokal
+            if ($produk->gambar && !str_starts_with($produk->gambar, 'data:') && !str_starts_with($produk->gambar, 'images/')) {
                 Storage::disk('public')->delete($produk->gambar);
             }
-            $validated['gambar'] = $request->file('gambar')->store('produk', 'public');
+
+            $file = $request->file('gambar');
+            $mime = $file->getMimeType();
+            $base64 = base64_encode(file_get_contents($file->getRealPath()));
+            $validated['gambar'] = 'data:' . $mime . ';base64,' . $base64;
         }
 
         $produk->update($validated);
 
-        return redirect()->route('produk.index')->with('success', 'Produk kerajinan berhasil diperbarui!');
+        return redirect()->route('produk.index')->with('success', 'Data produk kerajinan berhasil diperbarui!');
     }
 
     public function destroy(ProdukKerajinan $produk)
     {
-        if ($produk->gambar && !str_starts_with($produk->gambar, 'images/') && Storage::disk('public')->exists($produk->gambar)) {
+        if ($produk->gambar && !str_starts_with($produk->gambar, 'data:') && !str_starts_with($produk->gambar, 'images/')) {
             Storage::disk('public')->delete($produk->gambar);
         }
 
@@ -90,8 +98,8 @@ class ProdukKerajinanController extends Controller
 
     public function exportPdf()
     {
-        $produks = ProdukKerajinan::all();
+        $produks = ProdukKerajinan::latest()->get();
         $pdf = Pdf::loadView('produk.pdf', compact('produks'));
-        return $pdf->download('laporan-produk-kerajinan.pdf');
+        return $pdf->download('laporan-produk-kriya-nusantara.pdf');
     }
 }

@@ -267,9 +267,13 @@
                 @php
                     $imgSrc = '';
                     if ($item->gambar) {
-                        $imgSrc = str_starts_with($item->gambar, 'images/')
-                            ? asset($item->gambar)
-                            : asset('storage/' . $item->gambar);
+                        if (str_starts_with($item->gambar, 'data:')) {
+                            $imgSrc = $item->gambar;
+                        } elseif (str_starts_with($item->gambar, 'images/')) {
+                            $imgSrc = asset($item->gambar);
+                        } else {
+                            $imgSrc = asset('storage/' . $item->gambar);
+                        }
                     }
                 @endphp
                 <div class="col-lg-4 col-md-6 product-item" 
@@ -443,7 +447,7 @@
                 $('#modalPengrajin').text($(this).data('pengrajin'));
                 $('#modalHarga').text($(this).data('harga'));
 
-                let imgUrl = $(this).data('gambar');
+                let imgUrl = $(this).attr('data-gambar');
                 if (imgUrl) {
                     $('#modalGambar').attr('src', imgUrl).removeClass('d-none');
                 } else {
