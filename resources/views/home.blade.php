@@ -264,6 +264,14 @@
 
         <div class="row g-4" id="productGrid">
             @forelse ($produks as $item)
+                @php
+                    $imgSrc = '';
+                    if ($item->gambar) {
+                        $imgSrc = str_starts_with($item->gambar, 'images/')
+                            ? asset($item->gambar)
+                            : asset('storage/' . $item->gambar);
+                    }
+                @endphp
                 <div class="col-lg-4 col-md-6 product-item" 
                      data-name="{{ strtolower($item->nama_produk) }}" 
                      data-artisan="{{ strtolower($item->pengrajin) }}"
@@ -273,8 +281,8 @@
                             <span class="badge-bahan">
                                 <i class="bi bi-tag-fill me-1"></i> {{ $item->bahan }}
                             </span>
-                            @if ($item->gambar)
-                                <img src="{{ asset('storage/' . $item->gambar) }}" alt="{{ $item->nama_produk }}">
+                            @if ($imgSrc)
+                                <img src="{{ $imgSrc }}" alt="{{ $item->nama_produk }}">
                             @else
                                 <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-muted">
                                     <i class="bi bi-image fs-1"></i>
@@ -303,7 +311,7 @@
                                         data-bahan="{{ $item->bahan }}"
                                         data-harga="Rp {{ number_format($item->harga, 0, ',', '.') }}"
                                         data-pengrajin="{{ $item->pengrajin }}"
-                                        data-gambar="{{ $item->gambar ? asset('storage/' . $item->gambar) : '' }}">
+                                        data-gambar="{{ $imgSrc }}">
                                     Detail <i class="bi bi-arrow-right"></i>
                                 </button>
                             </div>

@@ -5,17 +5,17 @@
     <title>Laporan Data Produk Kerajinan Tangan</title>
     <style>
         body { font-family: sans-serif; font-size: 12px; }
-        h2 { text-align: center; margin-bottom: 4px; }
+        h2 { text-align: center; margin-bottom: 4px; color: #3E2723; }
         p { text-align: center; margin-top: 0; color: #555; }
         table { width: 100%; border-collapse: collapse; margin-top: 15px; }
         th, td { border: 1px solid #333; padding: 8px; text-align: left; }
-        th { background-color: #f2f2f2; }
-        img { width: 50px; height: 50px; object-fit: cover; }
+        th { background-color: #EFEBE9; color: #3E2723; }
+        img { width: 55px; height: 55px; object-fit: cover; }
     </style>
 </head>
 <body>
     <h2>LAPORAN DATA PRODUK KERAJINAN TANGAN</h2>
-    <p>UAS Rekayasa Web - NIM 251011700057</p>
+    <p>KriyaNusantara — UAS Rekayasa Web (NIM 251011700057)</p>
 
     <table>
         <thead>
@@ -30,11 +30,19 @@
         </thead>
         <tbody>
             @foreach ($produks as $item)
+                @php
+                    $pdfImgPath = '';
+                    if ($item->gambar) {
+                        $pdfImgPath = str_starts_with($item->gambar, 'images/')
+                            ? public_path($item->gambar)
+                            : public_path('storage/' . $item->gambar);
+                    }
+                @endphp
                 <tr>
                     <td>{{ $item->id_produk }}</td>
                     <td>
-                        @if ($item->gambar && file_exists(public_path('storage/' . $item->gambar)))
-                            <img src="{{ public_path('storage/' . $item->gambar) }}" alt="Gambar">
+                        @if ($pdfImgPath && file_exists($pdfImgPath))
+                            <img src="{{ $pdfImgPath }}" alt="Gambar">
                         @else
                             -
                         @endif

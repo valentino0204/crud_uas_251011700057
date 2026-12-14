@@ -28,7 +28,7 @@ class ProdukKerajinanController extends Controller
 
     public function store(Request $request)
     {
-        $validated =$request->validate([
+        $validated = $request->validate([
             'nama_produk' => 'required|string|max:255',
             'bahan'       => 'required|string|max:255',
             'harga'       => 'required|numeric|min:0',
@@ -37,7 +37,7 @@ class ProdukKerajinanController extends Controller
         ]);
 
         if ($request->hasFile('gambar')) {
-            $validated['gambar'] =$request->file('gambar')->store('produk', 'public');
+            $validated['gambar'] = $request->file('gambar')->store('produk', 'public');
         }
 
         ProdukKerajinan::create($validated);
@@ -55,9 +55,9 @@ class ProdukKerajinanController extends Controller
         return view('produk.edit', compact('produk'));
     }
 
-    public function update(Request $request, ProdukKerajinan$produk)
+    public function update(Request $request, ProdukKerajinan $produk)
     {
-        $validated =$request->validate([
+        $validated = $request->validate([
             'nama_produk' => 'required|string|max:255',
             'bahan'       => 'required|string|max:255',
             'harga'       => 'required|numeric|min:0',
@@ -66,10 +66,10 @@ class ProdukKerajinanController extends Controller
         ]);
 
         if ($request->hasFile('gambar')) {
-            if ($produk->gambar && Storage::disk('public')->exists($produk->gambar)) {
+            if ($produk->gambar && !str_starts_with($produk->gambar, 'images/') && Storage::disk('public')->exists($produk->gambar)) {
                 Storage::disk('public')->delete($produk->gambar);
             }
-            $validated['gambar'] =$request->file('gambar')->store('produk', 'public');
+            $validated['gambar'] = $request->file('gambar')->store('produk', 'public');
         }
 
         $produk->update($validated);
@@ -79,7 +79,7 @@ class ProdukKerajinanController extends Controller
 
     public function destroy(ProdukKerajinan $produk)
     {
-        if ($produk->gambar && Storage::disk('public')->exists($produk->gambar)) {
+        if ($produk->gambar && !str_starts_with($produk->gambar, 'images/') && Storage::disk('public')->exists($produk->gambar)) {
             Storage::disk('public')->delete($produk->gambar);
         }
 
@@ -90,7 +90,8 @@ class ProdukKerajinanController extends Controller
 
     public function exportPdf()
     {
-        $produks = ProdukKerajinan::all();$pdf = Pdf::loadView('produk.pdf', compact('produks'));
+        $produks = ProdukKerajinan::all();
+        $pdf = Pdf::loadView('produk.pdf', compact('produks'));
         return $pdf->download('laporan-produk-kerajinan.pdf');
     }
 }
